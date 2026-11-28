@@ -1,5 +1,7 @@
 # 👋 Shello
 
+**한국어** · [English](README.en.md) · [中文](README.zh.md)
+
 **아이콘과 이모지로 설명해 주고, 내 컴퓨터의 AI가 도와주는 zsh 터미널 도우미**
 
 `/` 한 번이면 메뉴가 뜨고, 모르는 건 `?`로 물어보면 됩니다.
@@ -97,8 +99,8 @@ rm ~/.shello.zsh && rm -r ~/.config/shello
 
 | 항목 | 값 |
 |---|---|
-| 🖥️ 화면 언어 | `ko` · `en` |
-| 💬 AI 답변 언어 | `ko` · `en` · `ja` · `zh` |
+| 🖥️ 화면 언어 | 한국어 · English · 中文 |
+| 💬 AI 답변 언어 | 한국어 · English · 中文 |
 | 🦙 AI 모델 | 설치된 Ollama 모델 중 선택 |
 | 😀 이모지 | `on` · `off` |
 | ⚠️ 실패 안내 | `on` · `off` |
@@ -112,10 +114,10 @@ rm ~/.shello.zsh && rm -r ~/.config/shello
 | `~/.config/shello/commands.tsv` | 저장한 명령 |
 | `~/.config/shello/tools` | 내 도구 추가 (선택) |
 
-내 도구를 `/tools`에 추가하려면 `~/.config/shello/tools`에 한 줄씩 적으세요:
+내 도구를 `/tools`에 추가하려면 `~/.config/shello/tools`에 한 줄씩 적으세요 (아이콘|명령|한국어|English|中文):
 
 ```
-🧩|mytool|내 도구 설명|My tool
+🧩|mytool|내 도구 설명|My tool|我的工具
 ```
 
 ---

@@ -16,8 +16,8 @@ mkdir -p "$SHELLO_DIR"; touch "$SHELLO_CMDS"
 
 # ── 설정 ──────────────────────────────────────────────────
 _shello_defaults() {
-  typeset -g SHELLO_UI_LANG=ko          # 화면 언어: ko | en
-  typeset -g SHELLO_AI_LANG=ko          # AI 답변 언어: ko | en | ja | zh
+  typeset -g SHELLO_UI_LANG=ko          # 화면 언어 / UI / 界面: ko | en | zh
+  typeset -g SHELLO_AI_LANG=ko          # AI 답변 언어 / AI reply / AI 回答: ko | en | zh
   typeset -g SHELLO_MODEL=qwen2.5-coder:3b
   typeset -g SHELLO_EMOJI=on            # 이모지: on | off
   typeset -g SHELLO_FAIL_HINT=on        # 실패 시 why 안내: on | off
@@ -33,9 +33,12 @@ _shello_write() {
   } > "$SHELLO_CONF"
 }
 _shello_load; [[ -f $SHELLO_CONF ]] || _shello_write
+# 예전 설정(ja 등) 정리
+[[ $SHELLO_UI_LANG == (ko|en|zh) ]] || SHELLO_UI_LANG=ko
+[[ $SHELLO_AI_LANG == (ko|en|zh) ]] || SHELLO_AI_LANG=$SHELLO_UI_LANG
 
-# ── 다국어 문구 ────────────────────────────────────────────
-typeset -gA _T_ko _T_en
+# ── 다국어 문구 (ko · en · zh) ─────────────────────────────
+typeset -gA _T_ko _T_en _T_zh
 _T_ko=(
   tools_title "내 도구 상태"  missing "설치 안 됨"  thinking "생각 중..."
   no_ollama "ollama가 없습니다."  starting "Ollama 켜는 중..."  ollama_fail "Ollama를 켜지 못했습니다. Ollama 앱을 직접 열어 주세요."
@@ -43,9 +46,30 @@ _T_ko=(
   run_q "실행할까요? (y/N) "  canceled "취소"  suggest "제안"
   saved_ok "저장했습니다"  saved_empty "저장된 명령이 없어요. 예: /save 이름 명령어"  saved_title "저장한 명령"
   no_such "그런 이름이 없어요"  deleted "삭제했습니다"  usage "사용법"
+  u_save "/save 이름 [명령]"  u_ask "? 질문"  u_howto "howto 할일"
   ai_on "AI 전용 모드 켜짐 — 그냥 말하듯 입력하세요. 명령 실행은 $ 명령, 끄기는 /ai"
   ai_off "AI 전용 모드 꺼짐"  settings_title "설정"  choose "번호를 고르세요 (Enter=끝내기): "  changed "바꿨습니다"
+  s_ui "화면 언어"  s_ai "AI 답변 언어"  s_model "AI 모델"  s_emoji "이모지"  s_fail "실패 안내"  s_welcome "시작 인사"  s_reset "기본값으로"
   hello "🧰 /tools  ·  📖 /help  ·  🤖 /ai  ·  ⌨️ / 를 누르면 메뉴"
+  menu_hint "⌨️  ↑↓ 이동 · Enter 선택 · 글자 입력=거르기 · Esc 취소"  none "(없음)"
+  m_tools "🔧 설치된 도구 보기"  m_settings "⚙️  설정 (언어·AI 모델·이모지)"  m_save "💾 명령 저장 (이름 입력)"
+  m_saved "📋 저장한 명령 목록"  m_run "▶️  저장한 명령 실행"  m_unsave "🗑️  저장한 명령 삭제"  m_ai "🤖 AI 전용 모드 켜기/끄기"  m_help "📖 도움말"
+  help "
+  📖 명령어
+  ─────────────────────────────────────────────
+  ⌨️  /                 화살표로 고르는 메뉴
+  🧰 /tools            설치된 도구 보기
+  ⚙️  /settings         설정 (언어·AI 모델·이모지)
+  💾 /save 이름 [명령]  명령 저장 (명령 생략 = 방금 쓴 명령)
+  📋 /saved            저장한 명령 목록
+  ▶️  /run 이름         저장한 명령 실행
+  🗑️  /unsave 이름      저장한 명령 삭제
+  🤖 /ai               AI 전용 모드 켜기/끄기
+  ❓ ? 질문            AI에게 한 번 묻기
+  🔍 why               방금 실패한 이유 설명
+  🪄 howto 할일         할 일을 명령어로 바꿔줌
+  ─────────────────────────────────────────────
+"
 )
 _T_en=(
   tools_title "Installed tools"  missing "not installed"  thinking "thinking..."
@@ -54,36 +78,92 @@ _T_en=(
   run_q "Run it? (y/N) "  canceled "Canceled"  suggest "Suggestion"
   saved_ok "Saved"  saved_empty "No saved commands. e.g. /save name command"  saved_title "Saved commands"
   no_such "No such name"  deleted "Deleted"  usage "Usage"
+  u_save "/save name [command]"  u_ask "? question"  u_howto "howto task"
   ai_on "AI mode ON — just type in plain words. Run a command with $ cmd, leave with /ai"
   ai_off "AI mode OFF"  settings_title "Settings"  choose "Pick a number (Enter=done): "  changed "Changed"
+  s_ui "UI language"  s_ai "AI reply language"  s_model "AI model"  s_emoji "Emoji"  s_fail "Failure hint"  s_welcome "Welcome line"  s_reset "Reset to defaults"
   hello "🧰 /tools  ·  📖 /help  ·  🤖 /ai  ·  ⌨️ press / for menu"
+  menu_hint "⌨️  ↑↓ move · Enter select · type to filter · Esc cancel"  none "(none)"
+  m_tools "🔧 show installed tools"  m_settings "⚙️  language · AI model · emoji"  m_save "💾 save a command"
+  m_saved "📋 list saved commands"  m_run "▶️  run a saved command"  m_unsave "🗑️  delete a saved command"  m_ai "🤖 AI-only mode on/off"  m_help "📖 help"
+  help "
+  📖 Commands
+  ─────────────────────────────────────────────
+  ⌨️  /                 pick from a menu with arrow keys
+  🧰 /tools            installed tools
+  ⚙️  /settings         language · AI model · emoji
+  💾 /save name [cmd]  save a command (no cmd = last one)
+  📋 /saved            list saved commands
+  ▶️  /run name         run a saved command
+  🗑️  /unsave name      delete a saved command
+  🤖 /ai               AI-only mode on/off
+  ❓ ? question         ask AI once
+  🔍 why               explain the last failure
+  🪄 howto task        turn a task into a command
+  ─────────────────────────────────────────────
+"
+)
+_T_zh=(
+  tools_title "我的工具状态"  missing "未安装"  thinking "思考中..."
+  no_ollama "未找到 ollama。"  starting "正在启动 Ollama..."  ollama_fail "无法启动 Ollama，请手动打开 Ollama 应用。"
+  failed "失败"  type_why "想知道原因请输入 why"  not_found "命令不存在。"  ask_ai "来问 AI"
+  run_q "要执行吗？(y/N) "  canceled "已取消"  suggest "建议"
+  saved_ok "已保存"  saved_empty "没有保存的命令。例：/save 名称 命令"  saved_title "已保存的命令"
+  no_such "没有这个名称"  deleted "已删除"  usage "用法"
+  u_save "/save 名称 [命令]"  u_ask "? 问题"  u_howto "howto 要做的事"
+  ai_on "AI 专用模式已开启 — 像聊天一样输入即可。执行命令用 $ 命令，关闭用 /ai"
+  ai_off "AI 专用模式已关闭"  settings_title "设置"  choose "请选择编号 (Enter=结束)："  changed "已更改"
+  s_ui "界面语言"  s_ai "AI 回答语言"  s_model "AI 模型"  s_emoji "表情符号"  s_fail "失败提示"  s_welcome "启动问候"  s_reset "恢复默认"
+  hello "🧰 /tools  ·  📖 /help  ·  🤖 /ai  ·  ⌨️ 按 / 打开菜单"
+  menu_hint "⌨️  ↑↓ 移动 · Enter 选择 · 输入文字筛选 · Esc 取消"  none "(无)"
+  m_tools "🔧 查看已安装的工具"  m_settings "⚙️  设置 (语言·AI 模型·表情)"  m_save "💾 保存命令 (输入名称)"
+  m_saved "📋 已保存的命令"  m_run "▶️  执行已保存的命令"  m_unsave "🗑️  删除已保存的命令"  m_ai "🤖 开关 AI 专用模式"  m_help "📖 帮助"
+  help "
+  📖 命令
+  ─────────────────────────────────────────────
+  ⌨️  /                 用方向键选择的菜单
+  🧰 /tools            查看已安装的工具
+  ⚙️  /settings         设置 (语言·AI 模型·表情)
+  💾 /save 名称 [命令]  保存命令 (省略命令 = 刚才的命令)
+  📋 /saved            已保存的命令列表
+  ▶️  /run 名称         执行已保存的命令
+  🗑️  /unsave 名称      删除已保存的命令
+  🤖 /ai               开关 AI 专用模式
+  ❓ ? 问题            问 AI 一次
+  🔍 why               解释刚才失败的原因
+  🪄 howto 要做的事     把要做的事变成命令
+  ─────────────────────────────────────────────
+"
 )
 _t() { local v="_T_${SHELLO_UI_LANG}"; print -rn -- "${${(P)v}[$1]:-${_T_ko[$1]}}"; }
 _e() { [[ $SHELLO_EMOJI == on ]] && print -rn -- "$1 "; }   # 이모지 on/off
 
 # ── 도구 목록 ──────────────────────────────────────────────
+#   아이콘|명령|한국어|English|中文
 typeset -ga _SHELLO_TOOLS=(
-  "🐍|python3|파이썬 실행 (스크립트·streamlit)|Run Python"
-  "📦|pip3|파이썬 패키지 설치|Python packages"
-  "🟢|node|자바스크립트 실행 (v22)|Run JavaScript"
-  "📦|npm|노드 패키지 설치|Node packages"
-  "▲|vercel|웹사이트 배포 (Vercel)|Deploy websites"
-  "🐙|gh|GitHub 저장소·PR 관리|GitHub CLI"
-  "🌿|git|코드 버전 관리|Version control"
-  "🗂️|git-lfs|큰 파일을 git으로 관리|Large files in git"
-  "🐳|docker|컨테이너 실행|Containers"
-  "🦙|ollama|내 컴퓨터에서 AI 모델 실행|Local AI models"
-  "🤖|claude|Claude Code|Claude Code"
-  "🍺|brew|맥 프로그램 설치 (Homebrew)|Homebrew"
+  "🐍|python3|파이썬 실행 (스크립트·streamlit)|Run Python|运行 Python"
+  "📦|pip3|파이썬 패키지 설치|Python packages|安装 Python 包"
+  "🟢|node|자바스크립트 실행|Run JavaScript|运行 JavaScript"
+  "📦|npm|노드 패키지 설치|Node packages|安装 Node 包"
+  "▲|vercel|웹사이트 배포 (Vercel)|Deploy websites|部署网站 (Vercel)"
+  "🐙|gh|GitHub 저장소·PR 관리|GitHub CLI|管理 GitHub 仓库·PR"
+  "🌿|git|코드 버전 관리|Version control|代码版本管理"
+  "🗂️|git-lfs|큰 파일을 git으로 관리|Large files in git|用 git 管理大文件"
+  "🐳|docker|컨테이너 실행|Containers|运行容器"
+  "🦙|ollama|내 컴퓨터에서 AI 모델 실행|Local AI models|在本机运行 AI 模型"
+  "🤖|claude|Claude Code|Claude Code|Claude Code"
+  "🍺|brew|맥 프로그램 설치 (Homebrew)|Homebrew|安装 Mac 软件 (Homebrew)"
 )
-# 내 도구 추가: ~/.config/shello/tools 에 한 줄씩  아이콘|명령|한글설명|English
+# 내 도구 추가: ~/.config/shello/tools 에 한 줄씩  아이콘|명령|한국어|English|中文
 [[ -f $SHELLO_DIR/tools ]] && _SHELLO_TOOLS+=(${(f)"$(grep -v '^#' $SHELLO_DIR/tools | grep '|')"})
 _shello_tools() {
   print -P "\n%B$(_e 🧰)$(_t tools_title)%b\n"
   local t f ver
   for t in $_SHELLO_TOOLS; do
     f=("${(@s:|:)t}")
-    local desc=$f[3]; [[ $SHELLO_UI_LANG == en ]] && desc=$f[4]
+    local desc=$f[3]
+    [[ $SHELLO_UI_LANG == en && -n $f[4] ]] && desc=$f[4]
+    [[ $SHELLO_UI_LANG == zh ]] && desc=${f[5]:-${f[4]:-$f[3]}}
     if (( $+commands[$f[2]] )); then
       printf "  %s ✅ %-9s %s\n" "$(_e $f[1])" "$f[2]" "$desc"
     else
@@ -95,42 +175,7 @@ _shello_tools() {
 tools() { _shello_tools; }
 
 # ── 도움말 ────────────────────────────────────────────────
-_shello_help() {
-  if [[ $SHELLO_UI_LANG == en ]]; then cat <<'EOF'
-
-  📖 Commands
-  ─────────────────────────────────────────────
-  🧰 /tools            installed tools
-  ⚙️  /settings         language · model · emoji
-  💾 /save name [cmd]  save a command (no cmd = last one)
-  📋 /saved            list saved commands
-  ▶️  /run name         run a saved command
-  🗑️  /unsave name      delete a saved command
-  🤖 /ai               AI-only mode on/off
-  ❓ ? question         ask AI once
-  🔍 why               explain the last failure
-  🪄 howto task        turn a task into a command
-  ─────────────────────────────────────────────
-EOF
-  else cat <<'EOF'
-
-  📖 명령어
-  ─────────────────────────────────────────────
-  🧰 /tools            설치된 도구 보기
-  ⚙️  /settings         설정 (언어·AI 모델·이모지)
-  💾 /save 이름 [명령]  명령 저장 (명령 생략 = 방금 쓴 명령)
-  📋 /saved            저장한 명령 목록
-  ▶️  /run 이름         저장한 명령 실행
-  🗑️  /unsave 이름      저장한 명령 삭제
-  🤖 /ai               AI 전용 모드 켜기/끄기
-  ❓ ? 질문            AI에게 한 번 묻기
-  🔍 why               방금 실패한 이유 설명
-  🪄 howto 할일         할 일을 명령어로 바꿔줌
-  📂 z 폴더이름         자주 가는 폴더로 이동
-  ─────────────────────────────────────────────
-EOF
-  fi
-}
+_shello_help() { print -r -- "$(_t help)"; }
 help-me() { _shello_help; }
 
 # ── 설정 메뉴 ─────────────────────────────────────────────
@@ -142,17 +187,18 @@ _shello_settings() {
   local c
   while true; do
     print -P "\n%B$(_e ⚙️)$(_t settings_title)%b  %F{244}($SHELLO_CONF)%f"
-    print "  1) $(_e 🖥️)화면 언어      : $SHELLO_UI_LANG   (ko/en)"
-    print "  2) $(_e 💬)AI 답변 언어   : $SHELLO_AI_LANG   (ko/en/ja/zh)"
-    print "  3) $(_e 🦙)AI 모델        : $SHELLO_MODEL"
-    print "  4) $(_e 😀)이모지         : $SHELLO_EMOJI"
-    print "  5) $(_e ⚠️)실패 안내       : $SHELLO_FAIL_HINT"
-    print "  6) $(_e 👋)시작 인사      : $SHELLO_WELCOME"
-    print "  7) $(_e ♻️)기본값으로"
+    local -A LN=(ko "한국어" en "English" zh "中文")
+    print "  1) $(_e 🖥️)$(_t s_ui) : $LN[$SHELLO_UI_LANG]   (한국어/English/中文)"
+    print "  2) $(_e 💬)$(_t s_ai) : $LN[$SHELLO_AI_LANG]   (한국어/English/中文)"
+    print "  3) $(_e 🦙)$(_t s_model) : $SHELLO_MODEL"
+    print "  4) $(_e 😀)$(_t s_emoji) : $SHELLO_EMOJI"
+    print "  5) $(_e ⚠️)$(_t s_fail) : $SHELLO_FAIL_HINT"
+    print "  6) $(_e 👋)$(_t s_welcome) : $SHELLO_WELCOME"
+    print "  7) $(_e ♻️)$(_t s_reset)"
     read "c?$(_t choose)"
     case $c in
-      1) _shello_cycle SHELLO_UI_LANG ko en ;;
-      2) _shello_cycle SHELLO_AI_LANG ko en ja zh ;;
+      1) _shello_cycle SHELLO_UI_LANG ko en zh ;;
+      2) _shello_cycle SHELLO_AI_LANG ko en zh ;;
       3) local -a ms=(${(f)"$(ollama list 2>/dev/null | awk 'NR>1{print $1}')"})
          (( $#ms )) || { print "❌ $(_t no_ollama)"; continue; }
          local i=0 m; for m in $ms; do print "     $((++i))) $m"; done
@@ -171,9 +217,9 @@ _shello_settings() {
 typeset -g _SHELLO_LAST_CMD="" _SHELLO_LAST_STATUS=0
 _shello_save() {
   local name=$1; shift
-  [[ -z $name ]] && { print "$(_t usage): /save 이름 [명령]"; return 1; }
+  [[ -z $name ]] && { print "$(_t usage): $(_t u_save)"; return 1; }
   local cmd="$*"; [[ -z $cmd ]] && cmd=$_SHELLO_LAST_CMD
-  [[ -z $cmd ]] && { print "$(_t usage): /save 이름 명령"; return 1; }
+  [[ -z $cmd ]] && { print "$(_t usage): $(_t u_save)"; return 1; }
   grep -v "^${name}	" "$SHELLO_CMDS" > "$SHELLO_CMDS.tmp"; mv "$SHELLO_CMDS.tmp" "$SHELLO_CMDS"
   print -r -- "${name}	${cmd}" >> "$SHELLO_CMDS"
   print "$(_e 💾)$(_t saved_ok): \e[1m$name\e[0m → $cmd"
@@ -209,7 +255,7 @@ _shello_ensure_ollama() {
   print "❌ $(_t ollama_fail)"; return 1
 }
 _shello_sys() {
-  local -A L=(ko 한국어 en English ja 日本語 zh 中文)
+  local -A L=(ko "Korean (한국어)" en "English" zh "Simplified Chinese (简体中文)")
   local s="You are Shello, a macOS zsh terminal assistant for a beginner. Always answer in ${L[$SHELLO_AI_LANG]}. Be short. Wrap commands in \`backticks\`. Put ⚠️ before dangerous commands (rm -rf, sudo...)."
   [[ $SHELLO_EMOJI == on ]] && s+=" Use a few helpful emoji." || s+=" Do not use emoji."
   print -r -- "$s"
@@ -244,7 +290,7 @@ PY
 }
 
 '?'() {
-  [[ -z "$*" ]] && { print "$(_t usage): ? 질문"; return; }
+  [[ -z "$*" ]] && { print "$(_t usage): $(_t u_ask)"; return; }
   print "$(_e 🤖)\e[2m($SHELLO_MODEL $(_t thinking))\e[0m"
   _shello_ask "$(_shello_sys)" "$*"
 }
@@ -261,7 +307,7 @@ Explain why and how to fix it."
 }
 
 howto() {
-  [[ -z "$*" ]] && { print "$(_t usage): howto 할일"; return; }
+  [[ -z "$*" ]] && { print "$(_t usage): $(_t u_howto)"; return; }
   local cmd
   cmd=$(_shello_ask "Output exactly one macOS zsh command line. No explanation, no quotes, no code fences." "$*" \
         | sed -e 's/^```[a-z]*//' -e 's/```$//' -e '/^$/d' | head -1)
@@ -347,17 +393,11 @@ command_not_found_handler() {
 
 # ── / 메뉴: 빈 줄에서 / 를 누르면 화살표로 고르는 목록 ──────
 _shello_menu_items() {
-  if [[ $SHELLO_UI_LANG == en ]]; then reply=(
-    "/tools|🔧 show installed tools"      "/settings|⚙️  language · AI model · emoji"
-    "/save |💾 save a command"            "/saved|📋 list saved commands"
-    "/run |▶️  run a saved command"        "/unsave |🗑️  delete a saved command"
-    "/ai|🤖 AI-only mode on/off"          "/help|📖 help")
-  else reply=(
-    "/tools|🔧 설치된 도구 보기"          "/settings|⚙️  설정 (언어·AI 모델·이모지)"
-    "/save |💾 명령 저장 (이름 입력)"     "/saved|📋 저장한 명령 목록"
-    "/run |▶️  저장한 명령 실행"           "/unsave |🗑️  저장한 명령 삭제"
-    "/ai|🤖 AI 전용 모드 켜기/끄기"       "/help|📖 도움말")
-  fi
+  reply=(
+    "/tools|$(_t m_tools)"   "/settings|$(_t m_settings)"
+    "/save |$(_t m_save)"    "/saved|$(_t m_saved)"
+    "/run |$(_t m_run)"      "/unsave |$(_t m_unsave)"
+    "/ai|$(_t m_ai)"         "/help|$(_t m_help)")
   # 저장한 명령도 메뉴에 바로 표시
   local n c; while IFS=$'\t' read -r n c; do reply+=("/run $n|💾 $c"); done < "$SHELLO_CMDS"
 }
@@ -370,12 +410,12 @@ _shello_slash_key() {
     for i in $items; do [[ -z $filter || ${i%%|*} == /${filter}* ]] && shown+=("$i"); done
     (( sel > $#shown )) && sel=$#shown; (( sel < 1 )) && sel=1
     BUFFER="/$filter"; CURSOR=$#BUFFER
-    msg="⌨️  ↑↓ 이동 · Enter 선택 · 글자 입력=거르기 · Esc 취소"
+    msg="$(_t menu_hint)"
     for (( i=1; i<=$#shown; i++ )); do
       if (( i == sel )); then msg+=$'\n'"  ▶ ${(r:14:)${shown[i]%%|*}} ${shown[i]#*|}"
       else msg+=$'\n'"    ${(r:14:)${shown[i]%%|*}} ${shown[i]#*|}"; fi
     done
-    (( $#shown )) || msg+=$'\n'"    (없음)"
+    (( $#shown )) || msg+=$'\n'"    $(_t none)"
     zle -M "$msg"; zle -R
     read -k key
     case $key in
