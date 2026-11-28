@@ -1,14 +1,21 @@
 #!/usr/bin/env zsh
 # Shello 설치 스크립트 — Copyright (c) 2026 kimneche0419-rgb. MIT License.
 set -e
+RAW="https://raw.githubusercontent.com/kimneche0419-rgb/Shello/main/shello.zsh"
 SRC="${0:A:h}/shello.zsh"
 DEST="$HOME/.shello.zsh"
 ZSHRC="$HOME/.zshrc"
 LINE='[[ -t 0 && -t 1 && -f ~/.shello.zsh ]] && source ~/.shello.zsh'
 
-[[ -f $SRC ]] || { print "❌ shello.zsh 를 찾을 수 없습니다 (저장소 폴더에서 실행하세요)"; exit 1; }
-
-cp "$SRC" "$DEST"
+if [[ -f $SRC ]]; then
+  cp "$SRC" "$DEST"                                  # 저장소 폴더에서 실행
+else
+  print "⬇️  GitHub에서 shello.zsh 받는 중..."        # curl 한 줄 설치
+  TMP=$(mktemp)
+  curl -fsSL "$RAW" -o "$TMP" || { print "❌ 다운로드 실패: $RAW"; exit 1; }
+  zsh -n "$TMP" || { print "❌ 받은 파일이 올바르지 않습니다"; rm -f "$TMP"; exit 1; }
+  mv "$TMP" "$DEST"
+fi
 print "✅ $DEST 설치"
 
 if ! grep -qF '.shello.zsh' "$ZSHRC" 2>/dev/null; then

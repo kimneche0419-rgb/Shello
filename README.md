@@ -43,17 +43,63 @@ ollama pull qwen2.5-coder:3b
 
 ## 📦 설치
 
+### 1️⃣ 준비물 설치 (처음 한 번)
+
+```sh
+# 🐍 Python 3 — 이미 있으면 건너뛰기
+python3 --version || xcode-select --install
+
+# 🦙 Ollama — https://ollama.com/download 에서 앱을 받아 실행하거나, Homebrew가 있다면:
+brew install ollama
+
+# 🧠 AI 모델 받기 (약 1.9GB)
+ollama pull qwen2.5-coder:3b
+```
+
+### 2️⃣ Shello 설치 — 둘 중 하나
+
+**⚡ 방법 A: 한 줄 설치**
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/kimneche0419-rgb/Shello/main/install.sh | zsh
+```
+
+**📁 방법 B: 저장소 받아서 설치** (코드를 먼저 보고 싶을 때)
+
 ```sh
 git clone https://github.com/kimneche0419-rgb/Shello.git
 cd Shello
 zsh install.sh
+```
+
+### 3️⃣ 적용
+
+```sh
 exec zsh
 ```
 
+`👋 날짜 · 🧰 /tools · 📖 /help · 🤖 /ai` 인사가 보이면 성공입니다. 언어는 `/settings`에서 바꾸세요.
+
 설치 스크립트는
 1. `shello.zsh`를 `~/.shello.zsh`로 복사하고
-2. `~/.zshrc` 끝에 한 줄을 추가하고 (기존 파일은 `~/.zshrc.bak-shello-*`로 백업)
+2. `~/.zshrc` 끝에 한 줄을 추가하고 (기존 파일은 `~/.zshrc.bak-shello-*`로 백업, 이미 있으면 건너뜀)
 3. 준비사항을 점검해 줍니다.
+
+### 🛠️ 직접 설치 (스크립트 없이)
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/kimneche0419-rgb/Shello/main/shello.zsh -o ~/.shello.zsh
+echo '[[ -t 0 && -t 1 && -f ~/.shello.zsh ]] && source ~/.shello.zsh' >> ~/.zshrc
+exec zsh
+```
+
+### 🔄 업데이트
+
+설치 명령을 다시 실행하면 됩니다. 설정과 저장한 명령(`~/.config/shello/`)은 그대로 유지됩니다.
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/kimneche0419-rgb/Shello/main/install.sh | zsh && exec zsh
+```
 
 ### 🗑️ 삭제
 

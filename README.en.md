@@ -43,17 +43,63 @@ ollama pull qwen2.5-coder:3b
 
 ## 📦 Install
 
+### 1️⃣ Install the requirements (once)
+
+```sh
+# 🐍 Python 3 — skip if you already have it
+python3 --version || xcode-select --install
+
+# 🦙 Ollama — download the app from https://ollama.com/download, or with Homebrew:
+brew install ollama
+
+# 🧠 Get the AI model (~1.9 GB)
+ollama pull qwen2.5-coder:3b
+```
+
+### 2️⃣ Install Shello — pick one
+
+**⚡ Option A: one-line install**
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/kimneche0419-rgb/Shello/main/install.sh | zsh
+```
+
+**📁 Option B: clone and install** (if you want to read the code first)
+
 ```sh
 git clone https://github.com/kimneche0419-rgb/Shello.git
 cd Shello
 zsh install.sh
+```
+
+### 3️⃣ Apply
+
+```sh
 exec zsh
 ```
 
+If you see the `👋 date · 🧰 /tools · 📖 /help · 🤖 /ai` greeting, you're done. Change the language in `/settings`.
+
 The installer
 1. copies `shello.zsh` to `~/.shello.zsh`,
-2. adds one line to the end of `~/.zshrc` (backing up the old file as `~/.zshrc.bak-shello-*`),
+2. adds one line to the end of `~/.zshrc` (backs up the old file as `~/.zshrc.bak-shello-*`; skipped if already there),
 3. checks the requirements.
+
+### 🛠️ Manual install (no script)
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/kimneche0419-rgb/Shello/main/shello.zsh -o ~/.shello.zsh
+echo '[[ -t 0 && -t 1 && -f ~/.shello.zsh ]] && source ~/.shello.zsh' >> ~/.zshrc
+exec zsh
+```
+
+### 🔄 Update
+
+Run the install command again. Your settings and saved commands (`~/.config/shello/`) are kept.
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/kimneche0419-rgb/Shello/main/install.sh | zsh && exec zsh
+```
 
 ### 🗑️ Uninstall
 

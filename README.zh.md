@@ -43,17 +43,63 @@ ollama pull qwen2.5-coder:3b
 
 ## 📦 安装
 
+### 1️⃣ 安装准备事项（只需一次）
+
+```sh
+# 🐍 Python 3 —— 已有则跳过
+python3 --version || xcode-select --install
+
+# 🦙 Ollama —— 从 https://ollama.com/download 下载应用，或使用 Homebrew：
+brew install ollama
+
+# 🧠 下载 AI 模型（约 1.9GB）
+ollama pull qwen2.5-coder:3b
+```
+
+### 2️⃣ 安装 Shello —— 二选一
+
+**⚡ 方法 A：一行安装**
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/kimneche0419-rgb/Shello/main/install.sh | zsh
+```
+
+**📁 方法 B：下载仓库后安装**（想先看代码时）
+
 ```sh
 git clone https://github.com/kimneche0419-rgb/Shello.git
 cd Shello
 zsh install.sh
+```
+
+### 3️⃣ 生效
+
+```sh
 exec zsh
 ```
 
+看到 `👋 日期 · 🧰 /tools · 📖 /help · 🤖 /ai` 问候就说明成功了。语言可以在 `/settings` 中更改。
+
 安装脚本会
 1. 把 `shello.zsh` 复制到 `~/.shello.zsh`，
-2. 在 `~/.zshrc` 末尾加一行（原文件备份为 `~/.zshrc.bak-shello-*`），
+2. 在 `~/.zshrc` 末尾加一行（原文件备份为 `~/.zshrc.bak-shello-*`；已存在则跳过），
 3. 检查准备事项。
+
+### 🛠️ 手动安装（不用脚本）
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/kimneche0419-rgb/Shello/main/shello.zsh -o ~/.shello.zsh
+echo '[[ -t 0 && -t 1 && -f ~/.shello.zsh ]] && source ~/.shello.zsh' >> ~/.zshrc
+exec zsh
+```
+
+### 🔄 更新
+
+再次运行安装命令即可。设置和已保存的命令（`~/.config/shello/`）会保留。
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/kimneche0419-rgb/Shello/main/install.sh | zsh && exec zsh
+```
 
 ### 🗑️ 卸载
 
